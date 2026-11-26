@@ -10,6 +10,7 @@ Repo **private** — nguồn quản lý hub static (HTML5). Push `main` sẽ aut
 
 | Game | Thư mục | URL |
 |------|---------|-----|
+| X2 Block 2048 | `2048/` | https://trandangtruong.github.io/GamePhaser-pages/2048/ |
 | Foodie Match | `food/` | https://trandangtruong.github.io/GamePhaser-pages/food/ |
 | Tile Trip | `title/` | https://trandangtruong.github.io/GamePhaser-pages/title/ |
 | Goods Tidy | `tidy/` | https://trandangtruong.github.io/GamePhaser-pages/tidy/ |

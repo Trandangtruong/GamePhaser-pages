@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crown corner demo</title>
+  <style>
+    :root {
+      --bg: #1d2738;
+      --text: #e8eef8;
+      --muted: #9fb1cd;
+      --accent: #2ec27a;
+      --line: #2a3a55;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Dosis, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 50% 40%, #243451 0%, var(--bg) 55%);
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 700; }
+    p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; }
+    .head { margin-bottom: 16px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+    .stage-card, .side {
+      background: rgba(10, 18, 34, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .stage {
+      position: relative;
+      width: min(100%, 420px);
+      aspect-ratio: 1;
+      margin: 0 auto;
+      background: #152033;
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(#3a5a88 1.2px, transparent 1.3px);
+      background-size: 18px 18px;
+      opacity: 0.35;
+    }
+    .block-wrap {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: 168px;
+      height: 168px;
+      transform: translate(-50%, -50%);
+    }
+    .outline {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 186px;
+      height: 186px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .block {
+      position: absolute;
+      inset: 0;
+      width: 168px;
+      height: 168px;
+      background: #e86b7a;
+      border-radius: 22px;
+      box-shadow: inset 0 -10px 0 rgba(0,0,0,0.18);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 54px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .block img.face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      opacity: 0.35;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+    .corner-mark {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 10px;
+      height: 10px;
+      border-left: 2px solid #35e0c8;
+      border-top: 2px solid #35e0c8;
+      transform: translate(-1px, -1px);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .crown {
+      position: absolute;
+      width: 70px;
+      height: 60px;
+      left: 0;
+      top: 0;
+      cursor: grab;
+      z-index: 5;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45));
+    }
+    .crown:active { cursor: grabbing; }
+    .crown img { width: 100%; height: 100%; display: block; pointer-events: none; }
+    .anchor {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      margin: -4px 0 0 -4px;
+      border-radius: 50%;
+      background: #ff4d6d;
+      box-shadow: 0 0 0 2px #fff;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+    .label {
+      text-align: center;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .presets { display: grid; gap: 8px; margin-bottom: 14px; }
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #1b2740;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    button:hover { border-color: #56719f; }
+    button.active {
+      border-color: var(--accent);
+      background: #163528;
+      box-shadow: inset 0 0 0 1px rgba(46,194,122,0.35);
+    }
+    button.apply {
+      margin-top: 10px;
+      width: 100%;
+      text-align: center;
+      background: #1f6b45;
+      border-color: var(--accent);
+      font-size: 15px;
+      padding: 12px;
+    }
+    button.apply:hover { background: #258554; }
+    .row {
+      display: grid;
+      grid-template-columns: 72px 1fr 48px;
+      gap: 8px;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    input[type="range"] { width: 100%; }
+    .val { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+    .code {
+      margin-top: 12px;
+      background: #0a1424;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      color: #b7f0cf;
+      border: 1px solid #1e334f;
+    }
+    .status { margin-top: 8px; font-size: 13px; color: #7dffa8; min-height: 1.2em; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <h1>Demo góc vương miện</h1>
+      <p>Kéo crown / chọn preset → bấm <b>Áp dụng vào game</b> → mở Home để xem.</p>
+    </div>
+    <div class="layout">
+      <div class="stage-card">
+        <div class="stage" id="stage">
+          <div class="block-wrap" id="block">
+            <img class="outline" src="assets/img/outline.png" alt="" />
+            <div class="block">
+              <img class="face" src="assets/img/block.png" alt="" />
+              2048
+            </div>
+            <div class="corner-mark"></div>
+            <div class="crown" id="crown">
+              <img src="assets/img/crown3.png" alt="crown" />
+              <div class="anchor"></div>
+            </div>
+          </div>
+        </div>
+        <div class="label">Chấm đỏ = origin · góc xanh = góc khối (size 168)</div>
+      </div>
+
+      <div class="side">
+        <div class="presets" id="presets"></div>
+        <div class="row"><span>ox</span><input id="ox" type="range" min="0" max="1" step="0.01" /><span class="val" id="oxv"></span></div>
+        <div class="row"><span>oy</span><input id="oy" type="range" min="0" max="1" step="0.01" /><span class="val" id="oyv"></span></div>
+        <div class="row"><span>dx</span><input id="dx" type="range" min="-20" max="40" step="1" /><span class="val" id="dxv"></span></div>
+        <div class="row"><span>dy</span><input id="dy" type="range" min="-20" max="40" step="1" /><span class="val" id="dyv"></span></div>
+        <div class="row"><span>w</span><input id="w" type="range" min="48" max="96" step="1" /><span class="val" id="wv"></span></div>
+        <div class="row"><span>h</span><input id="h" type="range" min="40" max="84" step="1" /><span class="val" id="hv"></span></div>
+        <div class="code" id="code"></div>
+        <button type="button" class="apply" id="applyBtn">Áp dụng vào game</button>
+        <div class="status" id="status"></div>
+        <div class="hint">Cùng port với game (vd. :5174). Hard refresh Home nếu chưa thấy đổi.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'crownDemoX2';
+    const defaults = { ox: 0.38, oy: 0.76, dx: 8, dy: 6, w: 66, h: 56, preset: 'tight' };
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+    const state = Object.assign({}, defaults, saved || {});
+
+    const presets = [
+      { id: 'tight', name: 'E · Khớp sát bo góc', ox: 0.38, oy: 0.76, dx: 8, dy: 6, w: 66, h: 56 },
+      { id: 'snug', name: 'C · Ôm góc trong', ox: 0.42, oy: 0.72, dx: 10, dy: 8, w: 68, h: 58 },
+      { id: 'cap', name: 'D · Đội lên góc', ox: 0.40, oy: 0.82, dx: 2, dy: -2, w: 74, h: 64 },
+      { id: 'old', name: 'B · Bản cũ (center)', ox: 0.50, oy: 0.50, dx: 24, dy: -2, w: 72, h: 62 },
+      { id: 'prev', name: 'A · Origin đáy cung', ox: 0.36, oy: 0.78, dx: 4, dy: 2, w: 70, h: 60 },
+    ];
+
+    const crown = document.getElementById('crown');
+    const block = document.getElementById('block');
+    const els = {
+      ox: document.getElementById('ox'),
+      oy: document.getElementById('oy'),
+      dx: document.getElementById('dx'),
+      dy: document.getElementById('dy'),
+      w: document.getElementById('w'),
+      h: document.getElementById('h'),
+    };
+
+    function applyView() {
+      crown.style.width = state.w + 'px';
+      crown.style.height = state.h + 'px';
+      crown.style.left = state.dx + 'px';
+      crown.style.top = state.dy + 'px';
+      crown.style.transform = 'translate(' + (-state.ox * 100) + '%, ' + (-state.oy * 100) + '%)';
+      const anchor = crown.querySelector('.anchor');
+      anchor.style.left = (state.ox * 100) + '%';
+      anchor.style.top = (state.oy * 100) + '%';
+
+      for (const k of Object.keys(els)) {
+        els[k].value = state[k];
+        document.getElementById(k + 'v').textContent = Number(state[k]).toFixed(k[0] === 'o' ? 2 : 0);
+      }
+      document.getElementById('code').textContent =
+        "this.add.image(cx - size / 2 + " + state.dx + ", cy - size / 2 + " + state.dy + ", 'crown3')\n" +
+        '  .setOrigin(' + state.ox.toFixed(2) + ', ' + state.oy.toFixed(2) + ')\n' +
+        '  .setDisplaySize(' + state.w + ', ' + state.h + ');';
+
+      document.querySelectorAll('#presets button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.id === state.preset);
+      });
+    }
+
+    const box = document.getElementById('presets');
+    presets.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.id = p.id;
+      b.textContent = p.name;
+      b.onclick = () => {
+        Object.assign(state, p);
+        state.preset = p.id;
+        applyView();
+      };
+      box.appendChild(b);
+    });
+
+    for (const k of Object.keys(els)) {
+      els[k].addEventListener('input', () => {
+        state[k] = Number(els[k].value);
+        state.preset = 'custom';
+        document.querySelectorAll('#presets button').forEach((b) => b.classList.remove('active'));
+        applyView();
+      });
+    }
+
+    let dragging = false;
+    crown.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      crown.setPointerCapture(e.pointerId);
+    });
+    crown.addEventListener('pointerup', () => { dragging = false; });
+    crown.addEventListener('pointercancel', () => { dragging = false; });
+    crown.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const rect = block.getBoundingClientRect();
+      state.dx = Math.round(e.clientX - rect.left);
+      state.dy = Math.round(e.clientY - rect.top);
+      state.preset = 'custom';
+      document.querySelectorAll('#presets button').forEach((b) => b.classList.remove('active'));
+      applyView();
+    });
+
+    document.getElementById('applyBtn').onclick = () => {
+      const payload = {
+        ox: state.ox, oy: state.oy, dx: state.dx, dy: state.dy, w: state.w, h: state.h,
+      };
+      localStorage.setItem(KEY, JSON.stringify(payload));
+      document.getElementById('status').textContent = 'Đã lưu. Đang mở Home…';
+      setTimeout(() => { location.href = '/'; }, 250);
+    };
+
+    applyView();
+  </script>
+</body>
+</html>
